@@ -4,11 +4,23 @@
     "service": "dotnet",
     "workspaceFolder": "/workspaces",
     "overrideCommand": true,
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    },
+    "remoteEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    },
+    // 新規作成された名前付きボリュームは root 所有になるため、vscode ユーザーが書き込めるようにする。
+    // .config も対象にしているのは、gh のマウントで途中のディレクトリが root 所有で作られることがあるため。
+    "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.config",
     "customizations": {
         "vscode": {
             "extensions": [
                 "EditorConfig.EditorConfig",
-                "ms-dotnettools.csdevkit"
+                "ms-dotnettools.csdevkit",
+                "anthropic.claude-code"
             ]
         }
     }
