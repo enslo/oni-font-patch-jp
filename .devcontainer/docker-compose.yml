@@ -1,6 +1,6 @@
 services:
   dotnet:
-    image: mcr.microsoft.com/devcontainers/dotnet:1-8.0-bookworm
+    image: mcr.microsoft.com/devcontainers/dotnet:2-8.0-bookworm
     volumes:
       - type: bind
         source: ../
@@ -13,3 +13,15 @@ services:
         target: /home/vscode/dest
         bind:
           create_host_path: true
+      # Claude Code の認証情報・設定をコンテナ再作成後も保持する
+      - type: volume
+        source: claude-code-config
+        target: /home/vscode/.claude
+      # gh のログイン情報をコンテナ再作成後も保持する
+      - type: volume
+        source: gh-config
+        target: /home/vscode/.config/gh
+
+volumes:
+  claude-code-config:
+  gh-config:
