@@ -15,6 +15,8 @@
     // 新規作成された名前付きボリュームは root 所有になるため、vscode ユーザーが書き込めるようにする。
     // .config も対象にしているのは、gh のマウントで途中のディレクトリが root 所有で作られることがあるため。
     "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.config",
+    // ホストの Claude Code 設定（読み取り専用でマウント）をコンテナ専用のボリュームへ片方向コピーする。
+    "postStartCommand": "bash .devcontainer/sync-claude-config.sh",
     "customizations": {
         "vscode": {
             "extensions": [

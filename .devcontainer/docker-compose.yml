@@ -13,10 +13,46 @@ services:
         target: /home/vscode/dest
         bind:
           create_host_path: true
-      # Claude Code の認証情報・設定をコンテナ再作成後も保持する
+      # Claude Code の認証情報・設定・セッション履歴（コンテナ専用）。コンテナ再作成後も保持する。
+      # ホストの ~/.claude を書き込み可能で bind しない: 書き込めると hooks やプラグインを書き換えられ、
+      # 次にホストで Claude Code を使ったときにホスト上で実行されてしまう（ホストへ抜ける経路になる）。
+      # 認証情報は共有しないので、初回だけコンテナ内でログインが必要。
       - type: volume
         source: claude-code-config
         target: /home/vscode/.claude
+      # ホストの Claude Code 設定のうち、共有したいものだけを読み取り専用で渡す。
+      # 起動時に sync-claude-config.sh が上のボリュームへ片方向コピーする。
+      # 認証情報（.credentials.json）や他プロジェクトの会話履歴（projects/）は渡さない。
+      # source が存在しないとコンテナを作成できないので、ホストに無いもの（CLAUDE.md など）は
+      # 作ったときにここと sync-claude-config.sh へ追加する。
+      - type: bind
+        source: ${HOME}/.claude/settings.json
+        target: /mnt/host-claude/settings.json
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/plugins
+        target: /mnt/host-claude/plugins
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/skills
+        target: /mnt/host-claude/skills
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/agents
+        target: /mnt/host-claude/agents
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/commands
+        target: /mnt/host-claude/commands
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/rules
+        target: /mnt/host-claude/rules
+        read_only: true
+      - type: bind
+        source: ${HOME}/.claude/output-styles
+        target: /mnt/host-claude/output-styles
+        read_only: true
       # gh のログイン情報をコンテナ再作成後も保持する
       - type: volume
         source: gh-config
