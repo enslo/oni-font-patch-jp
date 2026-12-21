@@ -1,6 +1,6 @@
 services:
   dotnet:
-    image: mcr.microsoft.com/devcontainers/dotnet:2-8.0-bookworm
+    image: mcr.microsoft.com/devcontainers/dotnet:2-10.0-noble
     volumes:
       - type: bind
         source: ../
