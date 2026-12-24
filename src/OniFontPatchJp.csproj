@@ -13,13 +13,44 @@
     <Configuration>Release</Configuration>
   </PropertyGroup>
 
-  <Target Name="Deploy" AfterTargets="Build">
+  <PropertyGroup>
+    <FontAtlasPatcherProject>../tools/FontAtlasPatcher/FontAtlasPatcher.csproj</FontAtlasPatcherProject>
+    <PatchedFontsPath>$(MSBuildProjectDirectory)/obj/fonts/</PatchedFontsPath>
+    <FontGlyphListPath>$(MSBuildProjectDirectory)/obj/font-glyphs.txt</FontGlyphListPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only for restoring and building the tool. The mod does not depend on it. -->
+    <ProjectReference Include="$(FontAtlasPatcherProject)" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <FontBundle Include="../fonts/bundles/**/*.bundle" />
+    <FontGlyph Include="../fonts/glyphs/**/*.png" />
+  </ItemGroup>
+
+  <Target Name="PrepareFontAtlasPatcher">
+    <MSBuild Projects="$(FontAtlasPatcherProject)" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="FontAtlasPatcherPath" />
+    </MSBuild>
+    <!-- The list is updated only when an image is added or removed, so that a removal is detected as well. -->
+    <WriteLinesToFile File="$(FontGlyphListPath)" Lines="@(FontGlyph)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <!-- Adds the glyphs in the "fonts/glyphs" directory to the font atlases. Skipped when nothing has changed. -->
+  <Target Name="PatchFonts" AfterTargets="Build" DependsOnTargets="PrepareFontAtlasPatcher"
+          Inputs="@(FontBundle);@(FontGlyph);$(FontGlyphListPath);$(FontAtlasPatcherPath)"
+          Outputs="@(FontBundle->'$(PatchedFontsPath)%(RecursiveDir)%(Filename)%(Extension)')">
+    <Message Importance="high" Text="Adding glyphs to the font atlases..." />
+    <Exec Command="dotnet &quot;$(FontAtlasPatcherPath)&quot; ../fonts/bundles ../fonts/glyphs &quot;$(PatchedFontsPath)&quot;" />
+  </Target>
+
+  <Target Name="Deploy" AfterTargets="PatchFonts">
     <ItemGroup>
+      <PatchedFont Include="$(PatchedFontsPath)**/*.bundle" />
       <ArtifactFile Include="./bin/$(Configuration)/$(MSBuildProjectName).dll" />
       <ResourceFiles Include="../resources/**/*.*" />
     </ItemGroup>
 
     <Copy SourceFiles="@(ArtifactFile);@(ResourceFiles)" DestinationFolder="$(LocalDestinationPath)/$(MSBuildProjectName)/%(RecursiveDir)" />
+    <Copy SourceFiles="@(PatchedFont)" DestinationFolder="$(LocalDestinationPath)/$(MSBuildProjectName)/assets/%(RecursiveDir)" />
   </Target>
 
   <ItemGroup>
