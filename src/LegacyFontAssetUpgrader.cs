@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace enslo.OniFontPatchJp
     /// <remarks>
     /// TextMesh Pro used to do this by itself when a font asset was loaded, but the one bundled with Unity 6 no longer does.
     /// Without the conversion, a legacy font asset has no glyphs and no atlas texture.
-    /// The conversion here gives the same result as the one TextMesh Pro 3.0 did.
+    /// The conversion here is the same as the one TextMesh Pro 3.0 did, except that empty glyphs are left out (see IsMissing).
     /// </remarks>
     public static class LegacyFontAssetUpgrader
     {
@@ -75,6 +76,10 @@ namespace enslo.OniFontPatchJp
             for (var i = 0; i < legacyGlyphs.Count; i++)
             {
                 var legacy = legacyGlyphs[i];
+                if (IsMissing(legacy))
+                {
+                    continue;
+                }
 
                 // The legacy format measures y from the top of the atlas, and the current one from the bottom.
                 var rect = new GlyphRect(
@@ -104,6 +109,28 @@ namespace enslo.OniFontPatchJp
 
             // Rebuilds the lookup tables from the glyphs and the characters set above.
             font.ReadFontAssetDefinition();
+        }
+
+        /// <summary>
+        /// Tells whether the glyph stands for a character that the font does not have.
+        /// </summary>
+        /// <remarks>
+        /// The font asset has an empty glyph for every character that was requested when it was created but was not in the font.
+        /// TextMesh Pro would take it as an existing one and draw a blank, instead of looking for the character in the fallback fonts.
+        /// </remarks>
+        private static bool IsMissing(TMP_Glyph glyph)
+        {
+            if (glyph.width > 0 && glyph.height > 0)
+            {
+                return false;
+            }
+
+            var character = (char)glyph.id;
+            var isBlankByNature = char.IsWhiteSpace(character)
+                || char.IsControl(character)
+                || CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.Format;
+
+            return !isBlankByNature;
         }
 
         private static T GetField<T>(TMP_FontAsset font, string name) where T : class

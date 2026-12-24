@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TMPro;
@@ -58,6 +59,9 @@ namespace enslo.OniFontPatchJp
 
                 var materialSource = AssignMaterial(font, materials, defaultFont);
                 var shaderReplaced = UseShaderOfGame(font, gameFonts, defaultFont);
+
+                // Draws the characters that the font does not have with the font the game uses for Japanese.
+                font.fallbackFontAssetTable = new List<TMP_FontAsset> { defaultFont };
 
                 Debug.Log($"{LogPrefix} Loaded the font asset [{font.name}]:"
                     + $" material={materialSource},"
