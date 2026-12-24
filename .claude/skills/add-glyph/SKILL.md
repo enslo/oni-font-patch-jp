@@ -117,7 +117,7 @@ dotnet build src/OniFontPatchJp.csproj
 
 アトラスの空きは、どちらのフォントも漢字であと 400 字ほど。足りなくなるとビルドがエラーで止まる。
 
-日本語化MODの新しい版に合わせて調べた場合は、`misc/steam-workshop-description.txt` の「対応している文字」に書いてあるバージョンと日付も更新する。バージョンは、日本語化MODの `mod_info.yaml` の `version` にある。足りない字が無かったときも同じ。
+日本語化MODの新しい版に合わせて調べた場合は、`misc/steam-workshop-description.txt` の「対応している文字」と、`README.md` の「使用フォント」に書いてあるバージョンと日付も更新する。日本語化MODに無い字を報告などで追加したときは、同じ箇所の一覧に、その字と理由を書き足す。バージョンは、日本語化MODの `mod_info.yaml` の `version` にある。足りない字が無かったときも同じ。
 
 ### 6. 報告する
 

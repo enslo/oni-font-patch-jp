@@ -11,9 +11,14 @@ Klei Entertainment のコロニーシミュレーションゲーム『[Oxygen No
 - [きんいろサンセリフ](http://getsuren.com/kiniro_series.html)
 - [せのびゴシック](https://modi.jpn.org/font_senobi.php)
 
-これらのフォントに収録されていない文字の一部は、収録されている文字の部品を組み合わせるなどして、この MOD で独自に作って追加しています。フォントの作者によるものではありません。追加した文字は [`fonts/glyphs`](fonts/glyphs) にあります。
+これらのフォントに収録されていない文字のうち、次のものを追加しています。
 
-それでもフォントにない文字は、ゲーム標準の Noto Sans CJK JP で表示されます。
+- [日本語化 MOD](https://steamcommunity.com/sharedfiles/filedetails/?id=928606476) バージョン 20261216 (2026年12月16日更新) で使われている文字
+- Steam Workshop のコメント欄で報告のあった「紲」
+
+追加した文字は、収録されている文字の部品を組み合わせるなどして、この MOD で独自に作ったものです。フォントの作者によるものではありません。画像は [`fonts/glyphs`](fonts/glyphs) にあります。
+
+このほかの収録されていない文字は、ゲーム標準の Noto Sans CJK JP で表示されます。
 
 ## 環境構築
 
