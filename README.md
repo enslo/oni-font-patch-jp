@@ -15,6 +15,7 @@ Klei Entertainment のコロニーシミュレーションゲーム『[Oxygen No
 
 - [日本語化 MOD](https://steamcommunity.com/sharedfiles/filedetails/?id=928606476) バージョン 20261216 (2026年12月16日更新) で使われている文字
 - Steam Workshop のコメント欄で報告のあった「紲」
+- そのほかの JIS 第1水準漢字 (今後使われるときのために用意したもの)
 
 追加した文字は、収録されている文字の部品を組み合わせるなどして、この MOD で独自に作ったものです。フォントの作者によるものではありません。画像は [`fonts/glyphs`](fonts/glyphs) にあります。
 
