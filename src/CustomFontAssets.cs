@@ -9,7 +9,7 @@ namespace enslo.OniFontPatchJp
 {
     public record CustomFontAssets(TMP_FontAsset Title, TMP_FontAsset Head, TMP_FontAsset Description)
     {
-        private const string LogPrefix = "[OniFontPatchJp]";
+        internal const string LogPrefix = "[OniFontPatchJp]";
 
         private static readonly int MainTexProperty = Shader.PropertyToID("_MainTex");
         private static readonly int TextureWidthProperty = Shader.PropertyToID("_TextureWidth");
@@ -62,6 +62,11 @@ namespace enslo.OniFontPatchJp
 
                 // Draws the characters that the font does not have with the font the game uses for Japanese.
                 font.fallbackFontAssetTable = new List<TMP_FontAsset> { defaultFont };
+
+                if (font.material == null || font.atlasTexture == null)
+                {
+                    throw new InvalidDataException($"The font asset [{font.name}] is not usable: material={materialSource}, hasAtlas={font.atlasTexture != null}");
+                }
 
                 Debug.Log($"{LogPrefix} Loaded the font asset [{font.name}]:"
                     + $" material={materialSource},"
