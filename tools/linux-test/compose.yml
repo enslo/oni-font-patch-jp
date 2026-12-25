@@ -1,0 +1,28 @@
+name: oni-font-patch-linux-test
+
+services:
+  steam:
+    build: .
+    init: true
+    shm_size: 2gb
+    stop_grace_period: 1m # Steam needs some time to quit.
+    # Steam runs games in its own container, which needs to create user namespaces.
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - systempaths=unconfined
+    # Only for this machine, because the screen has no password.
+    ports:
+      - 127.0.0.1:6080:6080
+    environment:
+      RESOLUTION: ${RESOLUTION:-1600x900}
+    volumes:
+      # Keeps the login and the game. "docker compose down --volumes" deletes them.
+      - home:/home/steam
+      - type: bind
+        source: ${ONI_LOCAL_DEV_MOD_PATH:?Specify the .env file of the dev container with --env-file.}
+        target: /mods
+        read_only: true
+
+volumes:
+  home:
