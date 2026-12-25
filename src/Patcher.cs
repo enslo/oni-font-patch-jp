@@ -21,15 +21,23 @@ namespace enslo.OniFontPatchJp
                 return true; // Just proceed the original method, when the lauguage is not intended one.
             }
 
-            Resources.FindObjectsOfTypeAll<TextStyleSetting>()
-                .Where(style => style?.sdfFont is not null)
-                .Do(style => style.sdfFont = SelectFont(style.sdfFont?.name));
+            try
+            {
+                Resources.FindObjectsOfTypeAll<TextStyleSetting>()
+                    .Where(style => style.sdfFont != null)
+                    .Do(style => style.sdfFont = SelectFont(style.sdfFont.name));
 
-            Resources.FindObjectsOfTypeAll<LocText>()
-                .Where(text => text?.font is not null)
-                .Do(text => text.font = SelectFont(text.font?.name));
+                Resources.FindObjectsOfTypeAll<LocText>()
+                    .Where(text => text.font != null)
+                    .Do(text => text.font = SelectFont(text.font.name));
 
-            return false; // Skip the original method.
+                return false; // Skip the original method.
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"{CustomFontAssets.LogPrefix} Failed to replace the fonts. The font of the game is used instead.\n{e}");
+                return true; // The original method overwrites all the fonts, including those already replaced.
+            }
         }
 
         private static TMP_FontAsset SelectFont(string fontname)
